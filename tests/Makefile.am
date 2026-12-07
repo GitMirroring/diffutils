@@ -12,6 +12,7 @@ TESTS = \
   empty-file \
   excess-slash \
   expand-tabs \
+  from-file-dir \
   help-version	\
   ifdef \
   invalid-re	\

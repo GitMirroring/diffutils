@@ -16,6 +16,10 @@ GNU diffutils NEWS                                    -*- outline -*-
   output context are requested.
   [bug#81937 introduced in 3.11]
 
+  diff --from-file=DIR and --to-file=DIR no longer fail with "No such
+  file or directory" for each file operand after the first.
+  [bug#79407 introduced in 3.11]
+
 * Noteworthy changes in release 3.12 (2025-04-08) [stable]
 
 ** Bug fixes

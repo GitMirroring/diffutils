@@ -1,0 +1,46 @@
+#!/bin/sh
+# Test --from-file and --to-file with a directory.
+
+. "${srcdir=.}/init.sh"; path_prepend_ ../src
+
+mkdir -p a b &&
+echo 1 >a/1 &&
+echo 2 >a/2 &&
+echo x >b/1 &&
+echo y >b/2 &&
+cat <<EOF >exp || framework_failure_
+1c1
+< 1
+---
+> x
+1c1
+< 2
+---
+> y
+EOF
+
+# Test --from-file with different contents.
+returns_ 1 diff --from-file=a b/1 b/2 >out 2>err || fail=1
+compare exp out || fail=1
+compare /dev/null err || fail=1
+
+# Test --to-file with different contents.
+returns_ 1 diff --to-file=b a/1 a/2 >out 2>err || fail=1
+compare exp out || fail=1
+compare /dev/null err || fail=1
+
+mkdir -p c &&
+echo 1 >c/1 &&
+echo 2 >c/2 || framework_failure_
+
+# Test --from-file with the same contents.
+diff --from-file=a c/1 c/2 >out 2>err || fail=1
+compare /dev/null out || fail=1
+compare /dev/null err || fail=1
+
+# Test --to-file with the same contents.
+diff --to-file=c a/1 a/2 >out 2>err || fail=1
+compare /dev/null out || fail=1
+compare /dev/null err || fail=1
+
+Exit $fail

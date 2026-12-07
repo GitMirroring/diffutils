@@ -1660,6 +1660,11 @@ compare_files (struct comparison const *parent, enum detype const detype[2],
 	status = EXIT_TROUBLE;
       }
 
+  /* Do not resolve later operands relative to the --from-file or
+     --to-file directory.  */
+  if (toplevel)
+    noparent.file[0].desc = noparent.file[1].desc = AT_FDCWD;
+
   /* Now the comparison has been done, if no error prevented it,
      and STATUS is the value this function will return.  */
 
