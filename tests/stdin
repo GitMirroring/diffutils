@@ -37,4 +37,26 @@ returns_ 1 diff --to-file=- a1 a2 <a >out 2>err || fail=1
 compare exp out || fail=1
 compare /dev/null err || fail=1
 
+# A directory on stdin must stay usable, and be reread from the start,
+# for each operand that reads it via a directory stream.
+mkdir e && echo a >e/A1 && echo b >e/A2 || framework_failure_
+cp -R e e1 && cp -R e e2 && echo c >e2/A2 || framework_failure_
+
+printf '1c1\n< a\n---\n> b\n' >exp || framework_failure_
+returns_ 1 diff --ignore-file-name-case --to-file=- a1 a2 <e >out 2>err \
+  || fail=1
+compare exp out || fail=1
+compare /dev/null err || fail=1
+
+cat <<'EOF' >exp || framework_failure_
+diff '--from-file=-' -/A2 e2/A2
+1c1
+< b
+---
+> c
+EOF
+returns_ 1 diff --from-file=- e1 e2 <e >out 2>err || fail=1
+compare exp out || fail=1
+compare /dev/null err || fail=1
+
 Exit $fail

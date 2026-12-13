@@ -25,6 +25,11 @@ GNU diffutils NEWS                                    -*- outline -*-
   could compare B to itself and exit successfully.
   [bug introduced in 3.11]
 
+  diff now correctly compares a directory on stdin to more than one
+  file, as in 'diff --from-file=- A B < DIR'.  Previously it could
+  fail with "Bad file descriptor" or compare a file to itself.
+  [bug introduced in 3.11]
+
 * Noteworthy changes in release 3.12 (2025-04-08) [stable]
 
 ** Bug fixes

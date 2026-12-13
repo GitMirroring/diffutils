@@ -95,9 +95,31 @@ dir_read (int parentdirfd, struct file_data *dir, struct dirdata *dirdata,
 	    return false;
 	  dir->desc = dirfd;
 	}
+
+      /* Read stdin via a duplicate, so that closedir leaves stdin open
+	 for any later operand that is also "-".  The duplicate shares
+	 the file offset, which an earlier read may have left at the
+	 end, so rewind.  */
+      bool dup_stdin = dirfd == STDIN_FILENO;
+      if (dup_stdin)
+	{
+	  dirfd = fcntl (STDIN_FILENO, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+	  if (dirfd < 0)
+	    return false;
+	}
       DIR *reading = fdopendir (dirfd);
       if (!reading)
-        return false;
+	{
+	  if (dup_stdin)
+	    {
+	      int e = errno;
+	      close (dirfd);
+	      errno = e;
+	    }
+	  return false;
+	}
+      if (dup_stdin)
+	rewinddir (reading);
       dir->dirstream = reading;
 
       /* Initialize the table of filenames.  */
