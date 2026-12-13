@@ -1592,6 +1592,8 @@ compare_files (struct comparison const *parent, enum detype const detype[2],
 	  char const *atname = dirfd < 0 ? filename : last_component (filename);
 	  cmp.file[dir_arg].desc = UNOPENED;
 	  noparent.file[dir_arg].desc = dirfd;
+	  noparent.file[dir_arg].dirstream = cmp.file[dir_arg].dirstream;
+	  cmp.file[dir_arg].dirstream = nullptr;
 	  cmp.file[dir_arg].desc
 	    = (dir_detype == DE_LNK && no_dereference_symlinks
 	       ? (errno = ELOOP, -1)
@@ -1663,10 +1665,20 @@ compare_files (struct comparison const *parent, enum detype const detype[2],
 	status = EXIT_TROUBLE;
       }
 
-  /* Do not resolve later operands relative to the --from-file or
-     --to-file directory.  */
+  /* Close any --from-file or --to-file directory, and do not resolve
+     later operands relative to it.  */
   if (toplevel)
-    noparent.file[0].desc = noparent.file[1].desc = AT_FDCWD;
+    {
+      for (int f = 0; f < 2; f++)
+	{
+	  if (noparent.file[f].dirstream)
+	    closedir (noparent.file[f].dirstream);
+	  else if (STDIN_FILENO < noparent.file[f].desc)
+	    close (noparent.file[f].desc);
+	  noparent.file[f].desc = AT_FDCWD;
+	  noparent.file[f].dirstream = nullptr;
+	}
+    }
 
   /* Now the comparison has been done, if no error prevented it,
      and STATUS is the value this function will return.  */

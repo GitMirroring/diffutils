@@ -43,4 +43,34 @@ diff --to-file=c a/1 a/2 >out 2>err || fail=1
 compare /dev/null out || fail=1
 compare /dev/null err || fail=1
 
+# Test that a directory on stdin stays usable for each operand.
+diff --to-file=- c/1 c/2 <a >out 2>err || fail=1
+compare /dev/null out || fail=1
+compare /dev/null err || fail=1
+
+# diff must not leak fds.
+# At most fds 0-2, the directory, and one file from each
+# side should be open at once, so 20 is plenty.
+mkdir d || framework_failure_
+for i in $(seq 30); do
+  echo $i >f$i && echo $i >d/f$i || framework_failure_
+done
+
+# Compute the operand list before ulimit, to avoid issues with
+# bash 3.2 on macOS.
+files=$(seq 30 | sed 's/^/f/')
+
+# Do this only if diff can compare one file under the limit, e.g.,
+# not under valgrind and without too many inherited fds.
+if (ulimit -n 20 && diff --to-file=d f1) >/dev/null 2>&1; then
+  for opt in --from-file=d --to-file=d; do
+    # Also cover --ignore-file-name-case: it reads "d" via a DIR stream.
+    for case in '' --ignore-file-name-case; do
+      (ulimit -n 20 && diff $case $opt $files >out 2>err) || fail=1
+      compare /dev/null out || fail=1
+      compare /dev/null err || fail=1
+    done
+  done
+fi
+
 Exit $fail
