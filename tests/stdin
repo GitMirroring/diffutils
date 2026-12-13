@@ -28,4 +28,13 @@ diff -u - a <d >out 2>err || fail=1
 compare /dev/null out || fail=1
 compare /dev/null err || fail=1
 
+# With --to-file=-, the first operand consumes stdin, so the second is
+# compared to what remains: nothing.  diff 3.11 and 3.12 instead
+# compared the second operand to itself and exited successfully.
+cp a a1 && cp a a2 || framework_failure_
+printf '1d0\n< a\n' >exp || framework_failure_
+returns_ 1 diff --to-file=- a1 a2 <a >out 2>err || fail=1
+compare exp out || fail=1
+compare /dev/null err || fail=1
+
 Exit $fail

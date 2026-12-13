@@ -1650,11 +1650,14 @@ compare_files (struct comparison const *parent, enum detype const detype[2],
   if (status == EXIT_SUCCESS)
     status = compare_prepped_files (parent, &cmp, O_RDONLY | oflags);
 
-  /* Close any input files.  */
+  /* Close any input files.  Leave stdin open, as a later operand may
+     also be "-", and if fd-0 were closed, the next file opened would
+     get it and be mistaken for "-".  */
   for (int f = 0; f < 2; f++)
     if ((f == 0 || cmp.file[f].desc != cmp.file[0].desc)
 	&& (cmp.file[f].dirstream ? closedir (cmp.file[f].dirstream) < 0
-	    : 0 <= cmp.file[f].desc && close (cmp.file[f].desc) < 0))
+	    : (STDIN_FILENO < cmp.file[f].desc
+	       && close (cmp.file[f].desc) < 0)))
       {
 	perror_with_name (cmp.file[f].name);
 	status = EXIT_TROUBLE;

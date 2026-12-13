@@ -20,6 +20,11 @@ GNU diffutils NEWS                                    -*- outline -*-
   file or directory" for each file operand after the first.
   [bug#79407 introduced in 3.11]
 
+  diff no longer mistakes another file for stdin when comparing stdin
+  to more than one file, as in 'diff --to-file=- A B'.  Previously it
+  could compare B to itself and exit successfully.
+  [bug introduced in 3.11]
+
 * Noteworthy changes in release 3.12 (2025-04-08) [stable]
 
 ** Bug fixes
